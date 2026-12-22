@@ -1,0 +1,160 @@
+<% content_for :title, "Edit #{@content.name}" %>
+<% content_for :max_width, "max-w-2xl" %>
+
+<div class="cms-fade-up mb-6 flex items-end justify-between gap-4">
+  <div>
+    <%= link_to content_path(@content), class: "inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 transition hover:text-indigo-600" do %>
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-4">
+        <path fill-rule="evenodd" d="M17 10a.75.75 0 0 1-.75.75H5.612l4.158 3.96a.75.75 0 1 1-1.04 1.08l-5.5-5.25a.75.75 0 0 1 0-1.08l5.5-5.25a.75.75 0 1 1 1.04 1.08L5.612 9.25H16.25A.75.75 0 0 1 17 10Z" clip-rule="evenodd" />
+      </svg>
+      <span>Back to details</span>
+    <% end %>
+    <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Edit Content</h1>
+    <p class="mt-1 text-sm text-slate-500">Update details, cover image, language, or translation link.</p>
+  </div>
+</div>
+
+<div class="cms-card cms-fade-up p-6 sm:p-8">
+  <%= form_with model: @content, url: content_path(@content), method: :patch, multipart: true, class: "space-y-6" do |f| %>
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+      <div id="name-field">
+        <%= f.label :name, "Name", class: "cms-label" %>
+        <%= f.text_field :name, placeholder: "Enter name", class: "cms-input" %>
+        <% @content.errors.full_messages_for(:name).each do |message| %>
+          <p class="mt-1.5 text-xs font-medium text-red-600"><%= message %></p>
+        <% end %>
+      </div>
+
+      <div id="name-ar-field">
+        <%= f.label :name_ar, "Name (Arabic)", class: "cms-label" %>
+        <%= f.text_field :name_ar, id: "name_ar", dir: "rtl", placeholder: "أدخل الاسم", class: "cms-input" %>
+        <% @content.errors.full_messages_for(:name_ar).each do |message| %>
+          <p class="mt-1.5 text-xs font-medium text-red-600"><%= message %></p>
+        <% end %>
+      </div>
+    </div>
+
+    <div>
+      <%= f.label :description, "Description", class: "cms-label" %>
+      <%= f.text_area :description, rows: 3, placeholder: "Enter description", class: "cms-input" %>
+      <% @content.errors.full_messages_for(:description).each do |message| %>
+        <p class="mt-1.5 text-xs font-medium text-red-600"><%= message %></p>
+      <% end %>
+    </div>
+
+    <div id="description-ar-field">
+      <%= f.label :description_ar, "Description (Arabic)", class: "cms-label" %>
+      <%= f.text_area :description_ar, id: "description_ar", dir: "rtl", rows: 3, placeholder: "أدخل الوصف", class: "cms-input" %>
+      <% @content.errors.full_messages_for(:description_ar).each do |message| %>
+        <p class="mt-1.5 text-xs font-medium text-red-600"><%= message %></p>
+      <% end %>
+    </div>
+
+    <div>
+      <%= f.label :uploaded_image, "Cover Image", class: "cms-label" %>
+      <div class="mt-2.5 flex items-center gap-4 rounded-xl border border-slate-200/80 bg-slate-50/70 p-3">
+        <img
+          id="image-preview"
+          src="<%= @content.image_url %>"
+          alt="<%= @content.name %>"
+          class="h-16 w-16 rounded-lg border border-slate-200 object-cover shadow-2xs"
+        >
+        <div class="min-w-0">
+          <p id="image-preview-label" class="truncate text-xs font-semibold text-slate-700">Current cover image</p>
+          <p class="mt-0.5 text-xs text-slate-500">Choose a new file below to replace it.</p>
+        </div>
+      </div>
+      <%= f.file_field :uploaded_image, id: "image_path", accept: "image/*", class: "cms-file-input" %>
+      <p class="mt-1.5 text-xs text-slate-400">JPG, JPEG, PNG, or WEBP up to 2MB.</p>
+      <% @content.errors.full_messages_for(:uploaded_image).each do |message| %>
+        <p class="mt-1.5 text-xs font-medium text-red-600"><%= message %></p>
+      <% end %>
+    </div>
+
+    <fieldset>
+      <legend class="cms-label">Language</legend>
+      <div class="mt-2.5 flex flex-wrap gap-2.5">
+        <% if @languages.empty? %>
+          <p class="text-sm text-slate-500">No languages available yet.</p>
+        <% else %>
+          <% @languages.each do |language| %>
+            <label class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 shadow-2xs transition hover:border-indigo-300 hover:bg-indigo-50/40 has-checked:border-indigo-600 has-checked:bg-indigo-50 has-checked:text-indigo-700 has-checked:ring-2 has-checked:ring-indigo-500/15">
+              <%= f.radio_button :language_id, language.id,
+                  data: { is_arabic: language.arabic? },
+                  class: "size-4 border-slate-300 text-indigo-600 focus:ring-indigo-500" %>
+              <span><%= language.name %></span>
+            </label>
+          <% end %>
+        <% end %>
+      </div>
+      <% @content.errors.full_messages_for(:language_id).each do |message| %>
+        <p class="mt-1.5 text-xs font-medium text-red-600"><%= message %></p>
+      <% end %>
+    </fieldset>
+
+    <div id="arabic-book-field">
+      <%= f.label :translated_id, "Original Arabic Book", class: "cms-label" %>
+      <%= f.collection_select :translated_id, @arabic_books, :id, :name,
+          { include_blank: "-- Select an Arabic book --" },
+          { id: "translated_id", dir: "rtl", class: "cms-input" } %>
+      <% if @arabic_books.empty? %>
+        <p class="mt-1.5 text-xs text-slate-500">No Arabic books available yet. Create an Arabic book first.</p>
+      <% end %>
+      <% @content.errors.full_messages_for(:translated_id).each do |message| %>
+        <p class="mt-1.5 text-xs font-medium text-red-600"><%= message %></p>
+      <% end %>
+    </div>
+
+    <div class="flex items-center justify-end gap-3 border-t border-slate-100 pt-6">
+      <%= link_to "Cancel", content_path(@content), class: "cms-btn-secondary" %>
+      <%= f.submit "Save Changes", class: "cms-btn-primary" %>
+    </div>
+  <% end %>
+</div>
+
+<% content_for :scripts do %>
+  <script>
+    (() => {
+      const radios = document.querySelectorAll('input[name="content[language_id]"]');
+      const nameField = document.getElementById('name-field');
+      const nameArField = document.getElementById('name-ar-field');
+      const nameArInput = document.getElementById('name_ar');
+      const descriptionArField = document.getElementById('description-ar-field');
+      const descriptionArInput = document.getElementById('description_ar');
+      const arabicBookField = document.getElementById('arabic-book-field');
+      const translatedSelect = document.getElementById('translated_id');
+
+      const syncArabicFields = () => {
+        const selected = document.querySelector('input[name="content[language_id]"]:checked');
+        const isArabic = Boolean(selected && selected.dataset.isArabic === 'true');
+
+        nameField.classList.toggle('sm:col-span-2', isArabic);
+        nameArField.classList.toggle('hidden', isArabic);
+        nameArInput.disabled = isArabic;
+        descriptionArField.classList.toggle('hidden', isArabic);
+        descriptionArInput.disabled = isArabic;
+        arabicBookField.classList.toggle('hidden', isArabic);
+        translatedSelect.disabled = isArabic;
+      };
+
+      radios.forEach((radio) => radio.addEventListener('change', syncArabicFields));
+      syncArabicFields();
+
+      const fileInput = document.getElementById('image_path');
+      const previewImg = document.getElementById('image-preview');
+      const previewLabel = document.getElementById('image-preview-label');
+      const originalSrc = previewImg?.src;
+
+      fileInput?.addEventListener('change', () => {
+        const file = fileInput.files?.[0];
+        if (!file) {
+          if (originalSrc) previewImg.src = originalSrc;
+          previewLabel.textContent = 'Current cover image';
+          return;
+        }
+        previewImg.src = URL.createObjectURL(file);
+        previewLabel.textContent = `New image selected: ${file.name}`;
+      });
+    })();
+  </script>
+<% end %>

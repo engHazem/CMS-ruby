@@ -1,0 +1,91 @@
+<% content_for :title, "Content Management System" %>
+<% content_for :max_width, "max-w-6xl" %>
+
+<% total_items = @languages.sum { |l| l.contents_count.to_i } %>
+
+<div class="cms-fade-up mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+  <div>
+    <p class="text-xs font-semibold uppercase tracking-widest text-indigo-600">Library Overview</p>
+    <h1 class="mt-1 text-3xl font-bold tracking-tight text-slate-900">Languages &amp; Collections</h1>
+    <p class="mt-1.5 text-sm text-slate-500">Select a language to browse, manage, and translate its content items.</p>
+  </div>
+
+  <div class="flex items-center gap-3">
+    <div class="cms-card flex items-center gap-4 px-4 py-2.5">
+      <div>
+        <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Languages</p>
+        <p class="text-lg font-bold text-slate-900"><%= @languages.size %></p>
+      </div>
+      <div class="h-7 w-px bg-slate-200"></div>
+      <div>
+        <p class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Total Items</p>
+        <p class="text-lg font-bold text-indigo-600"><%= total_items %></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="cms-fade-up">
+  <% if @languages.empty? %>
+    <div class="cms-card flex flex-col items-center justify-center px-6 py-16 text-center">
+      <span class="flex size-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="size-7">
+          <path stroke-linecap="round" stroke-linejoin="round" d="m10.5 21 5.25-11.25L21 21m-9-3h7.5M3 5.621a48.474 48.474 0 0 1 6-.371m0 0c1.12 0 2.233.038 3.334.114M9 5.25V3m3.334 2.364C11.176 10.658 7.69 15.08 3 17.502m9.334-12.138c.896.061 1.785.147 2.666.257m-4.589 8.495a18.023 18.023 0 0 1-3.827-5.802" />
+        </svg>
+      </span>
+      <h2 class="mt-4 text-base font-semibold text-slate-900">No languages added yet</h2>
+      <p class="mt-1 max-w-sm text-sm text-slate-500">Get started by creating your first language collection to organize books and translations.</p>
+      <%= link_to "+ Add First Language", new_language_path, class: "cms-btn-primary mt-5" %>
+    </div>
+  <% else %>
+    <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <% @languages.each do |language| %>
+        <div
+          onclick="window.location='<%= contents_language_path(language) %>'"
+          class="cms-card-hover group relative flex cursor-pointer flex-col justify-between overflow-hidden p-6"
+        >
+          <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-indigo-500 via-violet-500 to-indigo-400 opacity-0 transition-opacity duration-200 group-hover:opacity-100"></div>
+
+          <div>
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <span class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-sm font-bold text-indigo-600 ring-1 ring-indigo-100 transition group-hover:bg-indigo-600 group-hover:text-white group-hover:ring-indigo-600">
+                  <%= language.name.to_s[0, 2].upcase %>
+                </span>
+                <div class="min-w-0">
+                  <%= link_to language.name, contents_language_path(language),
+                      class: "block truncate text-lg font-bold tracking-tight text-slate-900 transition group-hover:text-indigo-600" %>
+                  <% if language.name_ar.present? %>
+                    <p class="truncate text-sm font-medium text-slate-500" dir="rtl"><%= language.name_ar %></p>
+                  <% end %>
+                </div>
+              </div>
+
+              <span class="cms-badge shrink-0">
+                <%= pluralize(language.contents_count.to_i, "item") %>
+              </span>
+            </div>
+          </div>
+
+          <div class="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600">
+              <span>Browse collection</span>
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-4 transition-transform duration-200 group-hover:translate-x-1">
+                <path fill-rule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clip-rule="evenodd" />
+              </svg>
+            </span>
+
+            <div onclick="event.stopPropagation()">
+              <%= button_to language_path(language), method: :delete, title: "Delete language", class: "cms-btn-danger !px-2.5 !py-1.5" do %>
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-3.5">
+                  <path fill-rule="evenodd" d="M8.75 1A2.75 2.75 0 0 0 6 3.75v.443c-.795.077-1.584.176-2.365.298a.75.75 0 1 0 .23 1.482l.149-.022.841 10.518A2.75 2.75 0 0 0 7.596 19h4.807a2.75 2.75 0 0 0 2.742-2.53l.841-10.52.149.023a.75.75 0 0 0 .23-1.482A41.03 41.03 0 0 0 14 4.193V3.75A2.75 2.75 0 0 0 11.25 1h-2.5ZM10 4c.84 0 1.673.025 2.5.075V3.75c0-.69-.56-1.25-1.25-1.25h-2.5c-.69 0-1.25.56-1.25 1.25v.325C8.327 4.025 9.16 4 10 4ZM8.58 7.72a.75.75 0 0 0-1.5.06l.3 7.5a.75.75 0 1 0 1.5-.06l-.3-7.5Zm4.34.06a.75.75 0 1 0-1.5-.06l-.3 7.5a.75.75 0 1 0 1.5.06l.3-7.5Z" clip-rule="evenodd" />
+                </svg>
+                <span>Delete</span>
+              <% end %>
+            </div>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+</section>

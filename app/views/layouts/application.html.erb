@@ -1,28 +1,183 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
-    <title><%= content_for(:title) || "Cms" %></title>
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Cms">
-    <meta name="mobile-web-app-capable" content="yes">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= content_for(:title) || "Content Management System" %></title>
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
-    <%= yield :head %>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style type="text/tailwindcss">
+      @theme {
+        --font-sans: 'Plus Jakarta Sans', 'Cairo', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+          'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+        --font-arabic: 'Cairo', 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+      }
 
-    <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
+      @layer base {
+        html {
+          scroll-behavior: smooth;
+        }
 
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
+        body {
+          background-color: #f8fafc;
+          background-image:
+            radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.08) 0px, transparent 50%),
+            radial-gradient(at 100% 0%, rgba(168, 85, 247, 0.06) 0px, transparent 45%);
+          background-attachment: fixed;
+        }
+
+        [dir='rtl'] {
+          font-family: var(--font-arabic);
+        }
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes modalIn {
+        from {
+          opacity: 0;
+          transform: scale(0.96) translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+      }
+
+      @layer components {
+        .cms-fade-up {
+          animation: fadeUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        .cms-modal-panel {
+          animation: modalIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        .cms-card {
+          @apply rounded-2xl border border-slate-200/80 bg-white shadow-xs transition duration-200;
+        }
+
+        .cms-card-hover {
+          @apply rounded-2xl border border-slate-200/80 bg-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-lg hover:shadow-indigo-950/5;
+        }
+
+        .cms-label {
+          @apply block text-sm font-medium text-slate-700;
+        }
+
+        .cms-input {
+          @apply mt-1.5 block w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2.5 text-sm text-slate-900 placeholder-slate-400 shadow-2xs transition duration-150 hover:border-slate-300 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50;
+        }
+
+        .cms-file-input {
+          @apply mt-1.5 block w-full cursor-pointer rounded-xl border border-dashed border-slate-300 bg-slate-50/60 px-3 py-2.5 text-sm text-slate-600 transition duration-150 hover:border-indigo-300 hover:bg-indigo-50/30 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 focus:outline-none file:mr-4 file:cursor-pointer file:rounded-lg file:border-0 file:bg-indigo-600 file:px-3.5 file:py-1.5 file:text-xs file:font-semibold file:text-white file:shadow-2xs file:transition hover:file:bg-indigo-700;
+        }
+
+        .cms-btn-primary {
+          @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-indigo-600/20 transition duration-150 hover:bg-indigo-700 hover:shadow-md hover:shadow-indigo-600/25 focus:ring-4 focus:ring-indigo-500/20 focus:outline-none active:scale-[0.98];
+        }
+
+        .cms-btn-secondary {
+          @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-2xs transition duration-150 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus:ring-4 focus:ring-slate-200/60 focus:outline-none active:scale-[0.98];
+        }
+
+        .cms-btn-danger {
+          @apply inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-red-200/80 bg-red-50/80 px-3.5 py-2 text-xs font-semibold text-red-700 transition duration-150 hover:border-red-300 hover:bg-red-100 focus:ring-4 focus:ring-red-500/15 focus:outline-none active:scale-[0.98];
+        }
+
+        .cms-icon-btn {
+          @apply inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-slate-200/90 bg-white text-slate-500 shadow-2xs transition duration-150 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-600 focus:ring-4 focus:ring-indigo-500/15 focus:outline-none active:scale-95;
+        }
+
+        .cms-icon-btn-danger {
+          @apply inline-flex size-9 cursor-pointer items-center justify-center rounded-xl border border-red-200/80 bg-red-50/70 text-red-600 shadow-2xs transition duration-150 hover:border-red-300 hover:bg-red-100 hover:text-red-700 focus:ring-4 focus:ring-red-500/15 focus:outline-none active:scale-95;
+        }
+
+        .cms-badge {
+          @apply inline-flex items-center gap-1.5 rounded-full border border-indigo-200/80 bg-indigo-50/90 px-2.5 py-0.5 text-xs font-semibold text-indigo-700;
+        }
+      }
+    </style>
+
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
   </head>
 
-  <body>
-    <%= yield %>
+  <body class="flex min-h-screen flex-col text-slate-900 antialiased selection:bg-indigo-100 selection:text-indigo-900">
+    <header class="sticky top-0 z-40 border-b border-slate-200/75 bg-white/80 backdrop-blur-md">
+      <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <%= link_to root_path, class: "group flex items-center gap-2.5" do %>
+          <span class="flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white shadow-sm shadow-indigo-600/25 transition duration-200 group-hover:scale-105">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-5">
+              <path d="M10.75 16.82A7.462 7.462 0 0 1 15 15.5c.71 0 1.396.098 2.046.282A.75.75 0 0 0 18 15.06v-11a.75.75 0 0 0-.546-.721A9.006 9.006 0 0 0 15 3a8.963 8.963 0 0 0-4.25 1.065V16.82ZM9.25 4.065A8.963 8.963 0 0 0 5 3c-.85 0-1.673.118-2.454.339A.75.75 0 0 0 2 4.06v11a.75.75 0 0 0 .954.721A7.506 7.506 0 0 1 5 15.5c1.579 0 3.042.487 4.25 1.32V4.065Z" />
+            </svg>
+          </span>
+          <div class="leading-tight">
+            <span class="block text-sm font-bold tracking-tight text-slate-900">Content Studio</span>
+            <span class="hidden text-[11px] font-medium text-slate-500 sm:block">Multilingual CMS</span>
+          </div>
+        <% end %>
+
+        <nav class="flex items-center gap-2 sm:gap-2.5">
+          <%= link_to "Languages", root_path,
+              class: "hidden rounded-lg px-3 py-2 text-sm font-medium transition sm:inline-flex #{current_page?(root_path) ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}" %>
+
+          <%= link_to new_language_path, class: "cms-btn-secondary !px-3 !py-2 !text-xs sm:!px-3.5 sm:!text-sm" do %>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-4 text-slate-400">
+              <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
+            </svg>
+            <span>Language</span>
+          <% end %>
+
+          <%= link_to new_content_path, class: "cms-btn-primary !px-3 !py-2 !text-xs sm:!px-4 sm:!text-sm" do %>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-4">
+              <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
+            </svg>
+            <span>New Content</span>
+          <% end %>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1">
+      <div class="mx-auto <%= content_for(:max_width) || 'max-w-6xl' %> px-4 py-8 sm:px-6 sm:py-10">
+        <% if notice.present? %>
+          <div class="cms-fade-up mb-6 flex items-center gap-3 rounded-2xl border border-emerald-200/80 bg-emerald-50/90 px-4 py-3.5 text-sm font-medium text-emerald-800 shadow-2xs">
+            <span class="flex size-6 shrink-0 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-600">
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="size-4">
+                <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clip-rule="evenodd" />
+              </svg>
+            </span>
+            <span><%= notice %></span>
+          </div>
+        <% end %>
+
+        <%= yield %>
+      </div>
+    </main>
+
+    <footer class="border-t border-slate-200/70 bg-white/60">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-5 text-xs text-slate-400 sm:px-6">
+        <span>Content Studio</span>
+        <span>Multilingual Library Management</span>
+      </div>
+    </footer>
+
+    <%= yield :scripts %>
   </body>
 </html>
